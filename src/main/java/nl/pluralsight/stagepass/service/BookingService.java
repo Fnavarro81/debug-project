@@ -33,7 +33,7 @@ public class BookingService {
     }
 
     public List<Booking> getBookingsByConcert(Long concertId) {
-        return bookingRepository.findAll();
+        return bookingRepository.findByConcertId(concertId);
     }
 
     @Transactional
@@ -57,12 +57,23 @@ public class BookingService {
         return bookingRepository.save(booking);
     }
 
+    @Transactional
     public boolean cancelBooking(Long id) {
-        if (bookingRepository.existsById(id)) {
-            bookingRepository.deleteById(id);
-            return true;
+        Optional<Booking> bookingOptional = bookingRepository.findById(id);
+        if (bookingOptional.isEmpty()) {
+            return false;
         }
-        return false;
+
+        Booking booking = bookingOptional.get();
+        Concert concert = booking.getConcert();
+        if (concert != null) {
+            int restoredSeats = concert.getAvailableSeats() + booking.getNumberOfTickets();
+            concert.setAvailableSeats(restoredSeats);
+            concertRepository.save(concert);
+        }
+
+        bookingRepository.delete(booking);
+        return true;
     }
 
 }
