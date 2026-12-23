@@ -50,4 +50,5 @@ public class ArtistController {
         }
         return ResponseEntity.notFound().build();
     }
+
 }
